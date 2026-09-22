@@ -3,6 +3,7 @@ package com.zero.admin.system.service;
 import com.zero.admin.base.mybatis.core.page.PageQuery;
 import com.zero.admin.base.mybatis.core.page.TableDataInfo;
 import com.zero.admin.system.domain.bo.SysTenantBo;
+import com.zero.admin.system.domain.vo.SysTenantOptionVo;
 import com.zero.admin.system.domain.vo.SysTenantVo;
 
 import java.util.Collection;
@@ -34,6 +35,11 @@ public interface ISysTenantService {
      * 查询租户列表
      */
     List<SysTenantVo> queryList(SysTenantBo bo);
+
+    /**
+     * 按租户编号或企业名称搜索轻量租户选项
+     */
+    List<SysTenantOptionVo> searchOptions(String keyword);
 
     /**
      * 新增租户

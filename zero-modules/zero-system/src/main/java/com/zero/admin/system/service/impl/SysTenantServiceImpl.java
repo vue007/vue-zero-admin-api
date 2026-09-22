@@ -27,6 +27,7 @@ import com.zero.admin.base.tenant.core.TenantEntity;
 import com.zero.admin.base.tenant.helper.TenantHelper;
 import com.zero.admin.system.domain.*;
 import com.zero.admin.system.domain.bo.SysTenantBo;
+import com.zero.admin.system.domain.vo.SysTenantOptionVo;
 import com.zero.admin.system.domain.vo.SysTenantVo;
 import com.zero.admin.system.mapper.*;
 import com.zero.admin.system.service.ISysTenantService;
@@ -92,6 +93,15 @@ public class SysTenantServiceImpl implements ISysTenantService {
     public List<SysTenantVo> queryList(SysTenantBo bo) {
         LambdaQueryWrapper<SysTenant> lqw = buildQueryWrapper(bo);
         return baseMapper.selectVoList(lqw);
+    }
+
+    /**
+     * 按租户编号或企业名称搜索轻量租户选项
+     */
+    @Override
+    public List<SysTenantOptionVo> searchOptions(String keyword) {
+        String normalized = StringUtils.isBlank(keyword) ? "" : keyword.strip();
+        return TenantHelper.ignore(() -> baseMapper.searchOptions(normalized));
     }
 
     private LambdaQueryWrapper<SysTenant> buildQueryWrapper(SysTenantBo bo) {

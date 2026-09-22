@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import com.zero.admin.base.core.constant.TenantConstants;
 import com.zero.admin.base.core.domain.R;
@@ -22,6 +23,7 @@ import com.zero.admin.base.mybatis.core.page.TableDataInfo;
 import com.zero.admin.base.tenant.helper.TenantHelper;
 import com.zero.admin.base.web.core.BaseController;
 import com.zero.admin.system.domain.bo.SysTenantBo;
+import com.zero.admin.system.domain.vo.SysTenantOptionVo;
 import com.zero.admin.system.domain.vo.SysTenantVo;
 import com.zero.admin.system.service.ISysTenantService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -52,6 +54,17 @@ public class SysTenantController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<SysTenantVo> list(SysTenantBo bo, PageQuery pageQuery) {
         return tenantService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 搜索租户选项，供其他模块选择所属租户
+     */
+    @RequiresRoles(TenantConstants.SUPER_ADMIN_ROLE_KEY)
+    @GetMapping("/options")
+    public R<List<SysTenantOptionVo>> options(
+        @Size(max = 100, message = "搜索关键词不能超过100个字符")
+        @RequestParam(defaultValue = "") String keyword) {
+        return R.ok(tenantService.searchOptions(keyword));
     }
 
     /**
