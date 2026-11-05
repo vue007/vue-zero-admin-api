@@ -130,8 +130,8 @@ comment on column community_asset.kind is 'dpi/macro/lighting/profile；lighting
 comment on column community_asset_release.payload is '经白名单校验的结构化设备配置 JSON';
 
 insert into sys_menu values
-    ('128', '配置社区', '7', '4', 'community', 'app/community/index', '', '1', '0', 'C', '0', '0',
-     'app:community:list', 'el-connection', 103, 1, now(), null, null, '设备配置社区审核与运营')
+    ('128', '配置管理', '7', '4', 'community', 'app/community/index', '', '1', '0', 'C', '0', '0',
+     'app:community:list', 'el-connection', 103, 1, now(), null, null, '设备配置管理与审核')
 on conflict (menu_id) do update set
     menu_name = excluded.menu_name,
     parent_id = excluded.parent_id,
@@ -145,11 +145,11 @@ on conflict (menu_id) do update set
     remark = excluded.remark;
 
 insert into sys_menu values
-    ('1084', '社区列表', '128', '1', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:list', '#', 103, 1, now(), null, null, ''),
-    ('1085', '社区详情', '128', '2', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:query', '#', 103, 1, now(), null, null, ''),
-    ('1086', '社区审核', '128', '3', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:review', '#', 103, 1, now(), null, null, ''),
-    ('1087', '社区精选', '128', '4', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:feature', '#', 103, 1, now(), null, null, ''),
-    ('1088', '社区下架', '128', '5', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:hide', '#', 103, 1, now(), null, null, '')
+    ('1084', '配置查询', '128', '1', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:list', '#', 103, 1, now(), null, null, ''),
+    ('1085', '配置详情', '128', '2', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:query', '#', 103, 1, now(), null, null, ''),
+    ('1086', '配置审核', '128', '3', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:review', '#', 103, 1, now(), null, null, ''),
+    ('1087', '配置精选', '128', '4', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:feature', '#', 103, 1, now(), null, null, ''),
+    ('1088', '配置下架', '128', '5', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:hide', '#', 103, 1, now(), null, null, '')
 on conflict (menu_id) do update set
     menu_name = excluded.menu_name,
     parent_id = excluded.parent_id,
@@ -172,6 +172,19 @@ set menu_ids = concat_ws(',',
     case when position(',1086,' in ',' || coalesce(menu_ids, '') || ',') = 0 then '1086' end,
     case when position(',1087,' in ',' || coalesce(menu_ids, '') || ',') = 0 then '1087' end,
     case when position(',1088,' in ',' || coalesce(menu_ids, '') || ',') = 0 then '1088' end
-);
+)
+where package_id = 1;
+
+-- 套餐已开放配置管理时，为该租户管理员补齐菜单及审核权限。
+insert into sys_role_menu (role_id, menu_id)
+select role.role_id, menus.menu_id
+from sys_role role
+inner join sys_tenant tenant on tenant.tenant_id = role.tenant_id
+inner join sys_tenant_package package on package.package_id = tenant.package_id
+cross join (values (7::int8), (128::int8), (1084::int8), (1085::int8), (1086::int8), (1087::int8), (1088::int8)) menus(menu_id)
+where role.role_key = 'admin'
+  and role.del_flag = '0'
+  and position(',128,' in ',' || coalesce(package.menu_ids, '') || ',') > 0
+on conflict (role_id, menu_id) do nothing;
 
 commit;
