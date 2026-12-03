@@ -148,8 +148,7 @@ insert into sys_menu values
     ('1084', '配置查询', '128', '1', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:list', '#', 103, 1, now(), null, null, ''),
     ('1085', '配置详情', '128', '2', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:query', '#', 103, 1, now(), null, null, ''),
     ('1086', '配置审核', '128', '3', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:review', '#', 103, 1, now(), null, null, ''),
-    ('1087', '配置精选', '128', '4', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:feature', '#', 103, 1, now(), null, null, ''),
-    ('1088', '配置下架', '128', '5', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:hide', '#', 103, 1, now(), null, null, '')
+    ('1088', '配置下架', '128', '4', '#', '', '', '1', '0', 'F', '0', '0', 'app:community:hide', '#', 103, 1, now(), null, null, '')
 on conflict (menu_id) do update set
     menu_name = excluded.menu_name,
     parent_id = excluded.parent_id,
@@ -160,7 +159,7 @@ on conflict (menu_id) do update set
     update_time = now();
 
 insert into sys_role_menu (role_id, menu_id) values
-    (3, 128), (3, 1084), (3, 1085), (3, 1086), (3, 1087), (3, 1088)
+    (3, 128), (3, 1084), (3, 1085), (3, 1086), (3, 1088)
 on conflict (role_id, menu_id) do nothing;
 
 update sys_tenant_package
@@ -170,10 +169,16 @@ set menu_ids = concat_ws(',',
     case when position(',1084,' in ',' || coalesce(menu_ids, '') || ',') = 0 then '1084' end,
     case when position(',1085,' in ',' || coalesce(menu_ids, '') || ',') = 0 then '1085' end,
     case when position(',1086,' in ',' || coalesce(menu_ids, '') || ',') = 0 then '1086' end,
-    case when position(',1087,' in ',' || coalesce(menu_ids, '') || ',') = 0 then '1087' end,
     case when position(',1088,' in ',' || coalesce(menu_ids, '') || ',') = 0 then '1088' end
 )
 where package_id = 1;
+
+delete from sys_role_menu where menu_id = 1087;
+delete from sys_menu where menu_id = 1087;
+
+update sys_tenant_package
+set menu_ids = trim(both ',' from regexp_replace(',' || coalesce(menu_ids, '') || ',', ',1087,', ',', 'g'))
+where position(',1087,' in ',' || coalesce(menu_ids, '') || ',') > 0;
 
 -- 套餐已开放配置管理时，为该租户管理员补齐菜单及审核权限。
 insert into sys_role_menu (role_id, menu_id)
@@ -181,7 +186,7 @@ select role.role_id, menus.menu_id
 from sys_role role
 inner join sys_tenant tenant on tenant.tenant_id = role.tenant_id
 inner join sys_tenant_package package on package.package_id = tenant.package_id
-cross join (values (7::int8), (128::int8), (1084::int8), (1085::int8), (1086::int8), (1087::int8), (1088::int8)) menus(menu_id)
+cross join (values (7::int8), (128::int8), (1084::int8), (1085::int8), (1086::int8), (1088::int8)) menus(menu_id)
 where role.role_key = 'admin'
   and role.del_flag = '0'
   and position(',128,' in ',' || coalesce(package.menu_ids, '') || ',') > 0

@@ -8,7 +8,6 @@ import com.zero.admin.base.mybatis.core.page.TableDataInfo;
 import com.zero.admin.base.shiro.utils.LoginHelper;
 import com.zero.admin.base.tenant.helper.TenantHelper;
 import com.zero.admin.community.domain.bo.CommunityAssetQueryBo;
-import com.zero.admin.community.domain.bo.CommunityFeatureBo;
 import com.zero.admin.community.domain.bo.CommunityReviewBo;
 import com.zero.admin.community.domain.vo.CommunityAssetVo;
 import com.zero.admin.community.service.ICommunityService;
@@ -53,17 +52,6 @@ public class CommunityController {
     public R<Void> review(@NotNull @PathVariable Long assetId, @Valid @RequestBody CommunityReviewBo bo) {
         withAuthorizedTenantScope(() -> {
             communityService.review(assetId, bo);
-            return Boolean.TRUE;
-        });
-        return R.ok();
-    }
-
-    @RequiresPermissions("app:community:feature")
-    @Log(title = "社区内容精选", businessType = BusinessType.UPDATE)
-    @PutMapping("/{assetId}/feature")
-    public R<Void> feature(@NotNull @PathVariable Long assetId, @Valid @RequestBody CommunityFeatureBo bo) {
-        withAuthorizedTenantScope(() -> {
-            communityService.feature(assetId, Boolean.TRUE.equals(bo.getFeatured()));
             return Boolean.TRUE;
         });
         return R.ok();

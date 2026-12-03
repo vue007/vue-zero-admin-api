@@ -21,6 +21,5 @@ public interface ICommunityService {
     void unfavorite(Long applicationId, Long memberId, Long assetId);
     CommunityAssetVo download(Long applicationId, Long memberId, Long releaseId);
     void review(Long assetId, CommunityReviewBo bo);
-    void feature(Long assetId, boolean featured);
     void hide(Long assetId);
 }

@@ -247,16 +247,6 @@ public class CommunityServiceImpl implements ICommunityService {
     }
 
     @Override
-    public void feature(Long assetId, boolean featured) {
-        CommunityAsset asset = requireAsset(assetId);
-        if (featured && !CommunityConstants.STATUS_PUBLISHED.equals(asset.getStatus())) {
-            throw new ServiceException("只有已发布内容可以设为精选");
-        }
-        asset.setFeatured(featured ? "1" : "0");
-        assetMapper.updateById(asset);
-    }
-
-    @Override
     public void hide(Long assetId) {
         CommunityAsset asset = requireAsset(assetId);
         if (!CommunityConstants.STATUS_PUBLISHED.equals(asset.getStatus())) {
