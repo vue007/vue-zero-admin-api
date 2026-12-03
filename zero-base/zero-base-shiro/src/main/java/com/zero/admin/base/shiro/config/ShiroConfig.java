@@ -2,6 +2,9 @@ package com.zero.admin.base.shiro.config;
 
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.realm.Realm;
+import org.apache.shiro.spring.boot.autoconfigure.ShiroAnnotationProcessorAutoConfiguration;
+import org.apache.shiro.spring.boot.autoconfigure.ShiroAutoConfiguration;
+import org.apache.shiro.spring.config.web.autoconfigure.ShiroWebAutoConfiguration;
 import org.apache.shiro.spring.web.config.DefaultShiroFilterChainDefinition;
 import org.apache.shiro.spring.web.config.ShiroFilterChainDefinition;
 import org.apache.shiro.web.mgt.DefaultWebSecurityManager;
@@ -20,10 +23,17 @@ import com.zero.admin.base.shiro.web.RestAuthFilter;
  * 采用「全局 rest 过滤器认证 + 注解授权」的方式：
  * 公开路径使用 {@code anon}，其余路径默认要求登录（返回 JSON 401），
  * 权限与角色通过 {@code @RequiresPermissions}/{@code @RequiresRoles} 注解校验。
+ * <p>
+ * 必须早于 Shiro starter 自动配置加载，否则 {@code ConditionalOnMissingBean(Realm)}
+ * 会先注册 {@code missingRealm} 并在启动时抛出「No bean of type Realm found」。
  *
  * @author Akai
  */
-@AutoConfiguration
+@AutoConfiguration(before = {
+    ShiroAutoConfiguration.class,
+    ShiroWebAutoConfiguration.class,
+    ShiroAnnotationProcessorAutoConfiguration.class
+})
 public class ShiroConfig {
 
     @Bean
